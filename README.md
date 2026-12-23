@@ -14,7 +14,7 @@ npm run build
 |---|---|
 | Paleta de colores | bloque `palette` de `src/styles/tokens.css` (página, carga y enjambre salen de ahí) |
 | Textos y datos | `src/i18n/content.ts` |
-| CV | `public/cv.pdf` (español) y `public/cv-en.pdf` (inglés) |
+| CV | En Google Drive: subir la nueva versión con "Gestionar versiones". Los enlaces están en `src/i18n/content.ts` |
 | Figuras del enjambre | `src/scripts/swarm/shapes.ts`; cada sección elige la suya con `data-shape` |
 | Scroll (un paso por gesto) | `src/scripts/stepper.ts` |
 | Sincronía de la transformación con el scroll | `src/scripts/swarm/pace.ts` |

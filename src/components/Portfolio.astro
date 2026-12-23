@@ -74,7 +74,7 @@ const home = (l: Lang) => (l === 'es' ? '/' : '/en/');
           <p class="lead" data-reveal>{t.hero.text}</p>
           <div class="btns" data-reveal>
             <a class="btn p" href="#projects" data-fly>{t.hero.projects}</a>
-            <a class="btn" href={t.cvFile} target="_blank" rel="noopener">{t.hero.cv}</a>
+            <a class="btn" href={t.cvFile.view} target="_blank" rel="noopener">{t.hero.cv}</a>
           </div>
         </div></div>
       </section>
@@ -88,7 +88,7 @@ const home = (l: Lang) => (l === 'es' ? '/' : '/en/');
             {t.about.stats.map(([value, label]) => <div><b>{value}</b><small>{label}</small></div>)}
           </div>
           <div class="btns">
-            <a class="btn p" href={t.cvFile} download={`Jose_Centeno_Frontend_Developer_${lang.toUpperCase()}.pdf`}>{t.about.cv}</a>
+            <a class="btn p" href={t.cvFile.download}>{t.about.cv}</a>
             <a class="btn" href="#contact" data-fly>{t.about.cta}</a>
           </div>
         </div></div>

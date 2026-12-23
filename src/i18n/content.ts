@@ -42,11 +42,17 @@ const repos = [
 type Texts = { sub: string; headline: string; text: string };
 const projects = (texts: Texts[]) => texts.map((t, i) => ({ ...repos[i], ...t }));
 
+// The CVs live in Google Drive: upload a new version there ("Manage versions") and the link stays.
+const drive = (id: string) => ({
+  view: `https://drive.google.com/file/d/${id}/view`,
+  download: `https://drive.google.com/uc?export=download&id=${id}`,
+});
+
 const es = {
   meta: 'Jose Centeno, Frontend Engineer en Buenos Aires. Aplicaciones web y móviles con React, TypeScript y React Native.',
   nav: { home: 'Inicio', about: 'Sobre mí', skills: 'Habilidades', projects: 'Proyectos', contact: 'Contacto', talk: 'Hablemos ↗', menu: 'Abrir menú', lang: 'Idioma' },
   loading: 'Cargando',
-  cvFile: '/cv.pdf',
+  cvFile: drive('1CGmDKf8p8ldWm1AaVLJAnB8WtYvjvSgZ'),
   hero: { hello: 'Hola, soy', text: 'Construyo aplicaciones web y móviles con React, TypeScript y React Native, cuidando el rendimiento y que el código sea fácil de mantener.', projects: 'Ver proyectos', cv: 'CV (PDF) ↗' },
   about: {
     eyebrow: 'Sobre mí',
@@ -75,7 +81,7 @@ const en: typeof es = {
   meta: 'Jose Centeno, Frontend Engineer in Buenos Aires. Web and mobile apps with React, TypeScript and React Native.',
   nav: { home: 'Home', about: 'About', skills: 'Skills', projects: 'Projects', contact: 'Contact', talk: 'Let’s Talk ↗', menu: 'Open menu', lang: 'Language' },
   loading: 'Loading',
-  cvFile: '/cv-en.pdf',
+  cvFile: drive('1f4mwtPVVsWpOu9wg_kbZ7_bL1n1NDHVd'),
   hero: { hello: 'Hi, I am', text: 'I build web and mobile applications with React, TypeScript and React Native, with an eye on performance and on code that stays easy to maintain.', projects: 'View Projects', cv: 'Resume (PDF) ↗' },
   about: {
     eyebrow: 'About Me',
