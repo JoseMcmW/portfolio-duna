@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createCursor } from './cursor';
 import { createFlight } from './flight';
+import { createLanguageSwitch } from './language';
 import { createStepper } from './stepper';
 import { createPace } from './swarm/pace';
 import { createSwarm, type Intro, type Search, type Swarm } from './swarm/swarm';
@@ -16,9 +17,12 @@ const $$ = <T extends HTMLElement = HTMLElement>(s: string) => Array.from(docume
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const loading = root.classList.contains('js-loading');
-const intro: Intro = { active: loading, fly: 0, form: 0, value: 0, fill: 0, out: 0 };
+const intro: Intro = { active: loading, section: 0, fly: 0, form: 0, value: 0, fill: 0, out: 0 };
 
 const search: Search = { active: false, from: 0, to: 0, leave: 0, seek: 0, arrow: 0, settle: 0 };
+
+/** the swarm running an infinity sign while the language changes */
+const loop = { value: 0 };
 
 /* ---- smooth scroll, driven by the GSAP ticker ---- */
 // Reduced motion keeps the browser's own scrolling
@@ -27,14 +31,37 @@ const lenis = new Lenis({ autoRaf: false, lerp: 0.09, anchors: true, virtualScro
 stepper?.attach(lenis);
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((time) => lenis.raf(time * 1000));
-if (loading) {
-  history.scrollRestoration = 'manual';
-  window.scrollTo(0, 0);
-  lenis.stop();
-}
+if (loading) lenis.stop();
 
 /* ---- navigation ---- */
 const sections = $$('.section');
+
+/* ---- where the page opens: a reload stays put, a #link goes to its section ---- */
+// the position is ours to set: a late jump by the browser would show the home figure first
+history.scrollRestoration = 'manual';
+ScrollTrigger.clearScrollMemory('manual');
+window.addEventListener('pagehide', () => {
+  let section = 0;
+  sections.forEach((el, i) => {
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.45) section = i;
+  });
+  sessionStorage.setItem('spot', JSON.stringify({ section, offset: -sections[section].getBoundingClientRect().top }));
+});
+const arrival = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+const saved = arrival && arrival.type !== 'navigate' ? sessionStorage.getItem('spot') : null;
+const linked = sections.findIndex((section) => `#${section.id}` === location.hash);
+const spot: { section: number; offset: number } = saved ? JSON.parse(saved) : { section: Math.max(0, linked), offset: 0 };
+intro.section = spot.section;
+
+/** Called again whenever heights may have changed: fonts, images, the browser's own jump to a #link. */
+function goToSpot() {
+  const section = sections[spot.section];
+  const lowest = Math.max(0, section.offsetHeight - window.innerHeight);
+  const y = Math.round(section.getBoundingClientRect().top + window.scrollY + Math.min(spot.offset, lowest));
+  window.scrollTo(0, y);
+  lenis.scrollTo(y, { immediate: true, force: true });
+}
+goToSpot();
 const links = $$<HTMLAnchorElement>('.links a');
 const progress = $('.progress');
 const backdrop = $('.backdrop');
@@ -118,47 +145,11 @@ $$('.acc').forEach((acc) => {
   });
 });
 
-/* ---- language switch: the other page opens where this one was left ---- */
-interface Place { section: number; offset: number; open: number[] }
-
-$$('.lang a').forEach((a) =>
-  a.addEventListener('click', () => {
-    let section = 0;
-    sections.forEach((el, i) => {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.45) section = i;
-    });
-    // relative to the section: texts, and so heights, differ between languages
-    const offset = window.scrollY - (sections[section].getBoundingClientRect().top + window.scrollY);
-    const open = $$('.acc').flatMap((acc, i) => (acc.classList.contains('open') ? [i] : []));
-    sessionStorage.setItem('skip-loader', '1');
-    sessionStorage.setItem('place', JSON.stringify({ section, offset, open } satisfies Place));
-  }),
-);
-
-const saved = sessionStorage.getItem('place');
-sessionStorage.removeItem('place');
-const place: Place | null = saved ? JSON.parse(saved) : null;
-
-function restorePlace() {
-  if (!place) return;
-  const section = sections[place.section];
-  $$('.acc').forEach((acc, i) => {
-    acc.closest('.section')!.classList.add('measuring');
-    setOpen(acc, place.open.includes(i));
-  });
-  const top = section.getBoundingClientRect().top + window.scrollY;
-  const lowest = Math.max(0, section.offsetHeight - window.innerHeight);
-  const y = Math.round(top + Math.min(place.offset, lowest));
-  history.scrollRestoration = 'manual';
-  window.scrollTo(0, y);
-  lenis.scrollTo(y, { immediate: true, force: true });
-  $$('.measuring').forEach((el) => el.classList.remove('measuring'));
-}
-restorePlace();
-
 const copy = $<HTMLButtonElement>('#copy');
-const copyLabel = copy.textContent!;
+let copyTimer = 0;
 copy.addEventListener('click', async () => {
+  if (copyTimer) return;
+  const label = copy.textContent!;
   const email = copy.dataset.email!;
   try {
     await navigator.clipboard.writeText(email);
@@ -166,7 +157,12 @@ copy.addEventListener('click', async () => {
   } catch {
     copy.textContent = email;
   }
-  setTimeout(() => (copy.textContent = copyLabel), 2000);
+  const shown = copy.textContent;
+  copyTimer = window.setTimeout(() => {
+    copyTimer = 0;
+    // unless the language changed meanwhile and already wrote the label
+    if (copy.textContent === shown) copy.textContent = label;
+  }, 2000);
 });
 
 /* ---- scroll position of the swarm: one step per section ---- */
@@ -199,7 +195,7 @@ function startSwarm(): Swarm | null {
       const dt = delta / 1000;
       const section = Math.round(scroll);
       // with reduced motion the figure simply swaps
-      swarm.render(time, dt, reduced ? { from: section, to: section, t: 0 } : pace(scroll, dt), intro, search);
+      swarm.render(time, dt, reduced ? { from: section, to: section, t: 0 } : pace(scroll, dt), intro, search, loop.value);
       // soft shadows that travel with each portion of the swarm, lit from the top left
       swarm.portions.forEach(({ x, y, radius }, i) => {
         const scale = Math.max(1.2, (radius * 3.2) / 100);
@@ -255,7 +251,10 @@ function playLoader(swarm: Swarm) {
     // the last stretch waits for the page itself
     .add(() => {
       timeline.pause();
-      loaded.then(() => timeline.resume());
+      loaded.then(() => {
+        goToSpot();
+        timeline.resume();
+      });
     })
     .to(intro, { value: 100, duration: 0.5, ease: 'power1.out', onUpdate: count })
     .to(intro, { fill: 1, duration: 1, ease: 'power3.in' }, '+=0.25')
@@ -263,7 +262,7 @@ function playLoader(swarm: Swarm) {
     .to(flood, { opacity: 1, duration: 0.4, ease: 'power1.in' }, '-=0.4')
     .add(() => {
       $('.loader').style.display = 'none';
-      const home = swarm.anchor(0);
+      const home = swarm.anchor(intro.section);
       const x = window.innerWidth / 2 + home.x;
       const y = window.innerHeight / 2 - home.y;
       gsap.fromTo(flood, { clipPath: `circle(150% at ${x}px ${y}px)` }, { clipPath: `circle(0% at ${x}px ${y}px)`, duration: 1.2, ease: 'power3.inOut' });
@@ -275,11 +274,11 @@ function playLoader(swarm: Swarm) {
 }
 
 createCursor($('.cursor'));
+createLanguageSwitch({ lenis, sections, loop, reduced });
 
 async function start() {
   await document.fonts.load('800 200px "Inter Tight"').catch(() => []);
-  // once more, now that the fonts have settled the heights
-  restorePlace();
+  goToSpot();
   const swarm = startSwarm();
   clearTimeout(window.__loaderFallback);
   if (loading && swarm) playLoader(swarm);

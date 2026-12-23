@@ -8,7 +8,7 @@ export interface Station {
 }
 
 /** Driven by the loading timeline; every field goes from 0 to 1 except `value`. */
-export interface Intro { active: boolean; fly: number; form: number; value: number; fill: number; out: number }
+export interface Intro { active: boolean; /** section the page opens on */ section: number; fly: number; form: number; value: number; fill: number; out: number }
 
 /** A change from one figure to another, `t` going from 0 to 1. */
 export interface Change { from: number; to: number; t: number }
@@ -241,9 +241,9 @@ export function createSwarm(canvas: HTMLCanvasElement, stations: Station[], init
       y = mix(y, sy, intro.fill);
     }
 
-    // 4. the same in reverse, whirling into the home figure
+    // 4. the same in reverse, whirling into the figure of the section on screen
     if (intro.out > 0) {
-      place(0, i, time, home, a);
+      place(intro.section, i, time, home, a);
       const u = smooth(clamp(intro.out * 1.25 - seed[i] * 0.25));
       const swirl = Math.sin(Math.PI * u) * (90 + 120 * seed2[i]);
       const angle = seed[i] * TAU + u * 4;
@@ -319,6 +319,28 @@ export function createSwarm(canvas: HTMLCanvasElement, stations: Station[], init
     target.z = z;
   }
 
+  /** Sends the swarm, from wherever it is, to run an infinity sign across the middle of the screen. */
+  function loopTarget(i: number, weight: number, time: number) {
+    const u = smooth(clamp(weight * 1.35 - seed[i] * 0.35));
+    if (u <= 0) return;
+    // as wide as the screen allows, on a phone upright or on its side as much as on a desktop
+    const reach = Math.min(width * 0.38, height * 0.8, 300);
+    // strung out behind the head, denser towards it
+    const tail = Math.pow(seed2[i], 1.6);
+    const t = time * 4.2 - tail * TAU * 0.78;
+    const sin = Math.sin(t);
+    const cos = Math.cos(t);
+    const x = (reach * cos) / (1 + sin * sin);
+    const y = (reach * 1.25 * sin * cos) / (1 + sin * sin);
+    buzz(i, time, (10 + reach * 0.13) * (1 - tail * 0.7), cloud);
+    // the way there and back curls
+    const swirl = Math.sin(Math.PI * u) * (60 + 110 * seed2[i]);
+    const curl = seed[i] * TAU + u * 4;
+    target.x = mix(target.x, x + cloud.x, u) + Math.cos(curl) * swirl;
+    target.y = mix(target.y, y + cloud.y, u) + Math.sin(curl) * swirl;
+    target.z = mix(target.z, cloud.z, u);
+  }
+
   const sums = new Float64Array(GROUPS * 4);
   const portions = Array.from({ length: GROUPS }, () => ({ x: 0, y: 0, radius: 0 }));
   const pointer = { x: 0, y: 0, vx: 0, vy: 0, active: false };
@@ -357,7 +379,7 @@ export function createSwarm(canvas: HTMLCanvasElement, stations: Station[], init
         velocity[i * 2 + 1] += (dy / distance) * force;
       }
     },
-    render(time: number, dt: number, change: Change, intro: Intro, search: Search) {
+    render(time: number, dt: number, change: Change, intro: Intro, search: Search, loop = 0) {
       const step = Math.min(dt, 0.05);
       const anchors = stations.map((_, i) => anchor(i));
       const follow = reduced || !started ? 1 : 1 - Math.exp(-step * 14);
@@ -368,9 +390,10 @@ export function createSwarm(canvas: HTMLCanvasElement, stations: Station[], init
       sums.fill(0);
 
       for (let i = 0; i < count; i++) {
-        if (intro.active) introTarget(i, intro, time, anchors[0]);
+        if (intro.active) introTarget(i, intro, time, anchors[intro.section]);
         else if (search.active) searchTarget(i, search, time, anchors);
         else scrollTarget(i, change, time, anchors);
+        if (loop > 0) loopTarget(i, loop, time);
         const i2 = i * 2;
         base[i2] += (target.x - base[i2]) * follow;
         base[i2 + 1] += (target.y - base[i2 + 1]) * follow;

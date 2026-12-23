@@ -55,7 +55,9 @@ export function createStepper(sections: HTMLElement[]) {
       clearTimeout(safety);
     };
     const phone = window.matchMedia(PHONE).matches;
-    const duration = phone ? PHONE_DURATION : DURATION;
+    // a step inside a tall section covers less than a screen: it takes half the time of a jump
+    const within = Math.abs(to - from) < window.innerHeight * 0.85;
+    const duration = (phone ? PHONE_DURATION : DURATION) * (within ? 0.5 : 1);
     safety = window.setTimeout(release, duration * 1000 + 400);
     lenis.scrollTo(to, { duration, easing: phone ? phoneEase : ease, onComplete: release });
   }
