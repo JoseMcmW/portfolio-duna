@@ -8,6 +8,7 @@ import '@fontsource/inter-tight/700.css';
 import '@fontsource/inter-tight/800.css';
 import 'lenis/dist/lenis.css';
 import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
 import Accordion from './Accordion.astro';
 import { content, profile, type Lang } from '../i18n/content';
 
@@ -169,5 +170,6 @@ const title = `${profile.name} — ${profile.role}`;
     <script>
       import '../scripts/main';
     </script>
+    <Analytics />
   </body>
 </html>
