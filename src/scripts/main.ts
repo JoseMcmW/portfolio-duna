@@ -64,7 +64,6 @@ const setMenu = (open: boolean) => {
 burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
 links.forEach((link) => link.addEventListener('click', () => setMenu(false)));
 window.addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
-$$('.lang a').forEach((a) => a.addEventListener('click', () => sessionStorage.setItem('skip-loader', '1')));
 
 /* ---- accordions and copy button ---- */
 /** room the fixed nav takes at the top */
@@ -118,6 +117,44 @@ $$('.acc').forEach((acc) => {
     else lenis.scrollTo(target, { duration: 0.45, easing: (t) => 1 - Math.pow(1 - t, 3) });
   });
 });
+
+/* ---- language switch: the other page opens where this one was left ---- */
+interface Place { section: number; offset: number; open: number[] }
+
+$$('.lang a').forEach((a) =>
+  a.addEventListener('click', () => {
+    let section = 0;
+    sections.forEach((el, i) => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.45) section = i;
+    });
+    // relative to the section: texts, and so heights, differ between languages
+    const offset = window.scrollY - (sections[section].getBoundingClientRect().top + window.scrollY);
+    const open = $$('.acc').flatMap((acc, i) => (acc.classList.contains('open') ? [i] : []));
+    sessionStorage.setItem('skip-loader', '1');
+    sessionStorage.setItem('place', JSON.stringify({ section, offset, open } satisfies Place));
+  }),
+);
+
+const saved = sessionStorage.getItem('place');
+sessionStorage.removeItem('place');
+const place: Place | null = saved ? JSON.parse(saved) : null;
+
+function restorePlace() {
+  if (!place) return;
+  const section = sections[place.section];
+  $$('.acc').forEach((acc, i) => {
+    acc.closest('.section')!.classList.add('measuring');
+    setOpen(acc, place.open.includes(i));
+  });
+  const top = section.getBoundingClientRect().top + window.scrollY;
+  const lowest = Math.max(0, section.offsetHeight - window.innerHeight);
+  const y = Math.round(top + Math.min(place.offset, lowest));
+  history.scrollRestoration = 'manual';
+  window.scrollTo(0, y);
+  lenis.scrollTo(y, { immediate: true, force: true });
+  $$('.measuring').forEach((el) => el.classList.remove('measuring'));
+}
+restorePlace();
 
 const copy = $<HTMLButtonElement>('#copy');
 const copyLabel = copy.textContent!;
@@ -241,6 +278,8 @@ createCursor($('.cursor'));
 
 async function start() {
   await document.fonts.load('800 200px "Inter Tight"').catch(() => []);
+  // once more, now that the fonts have settled the heights
+  restorePlace();
   const swarm = startSwarm();
   clearTimeout(window.__loaderFallback);
   if (loading && swarm) playLoader(swarm);
