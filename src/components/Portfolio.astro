@@ -128,7 +128,10 @@ const title = `${profile.name} — ${profile.role}`;
           {t.projects.items.map((project, i) => (
             <Accordion id={`project-${i}`} title={project.name} open={i === 0}>
               <p class="sub">{project.sub}</p>
-              <div class="shot"><div><strong>{project.name}<br />{project.headline}</strong><i></i></div></div>
+              <figure class="shot">
+                <div><img src={project.shot} alt={`${project.name}: ${project.sub}`} width="960" height="480" loading="lazy" decoding="async" /></div>
+                <figcaption>{project.headline}</figcaption>
+              </figure>
               <p>{project.text}</p>
               <div class="chips">{project.tags.map((tag) => <span>{tag}</span>)}</div>
               {project.code && (

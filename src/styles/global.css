@@ -102,10 +102,14 @@ p { margin: 0 0 18px; }
 .acc-pad { padding-bottom: 16px; }
 
 /* project preview */
-.shot { border-radius: 14px; background: linear-gradient(135deg, var(--color-surface-solid), var(--color-bg)); padding: 14px; margin-bottom: 14px; }
-.shot > div { background: var(--color-surface-solid); border-radius: 10px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 120px; }
-.shot strong { font: 700 20px/1.1 var(--font-title); letter-spacing: -0.03em; color: var(--color-ink); }
-.shot i { width: 42%; height: 92px; border-radius: 8px; background: linear-gradient(160deg, var(--color-title), var(--color-ink)); }
+.shot { border-radius: 14px; background: linear-gradient(135deg, var(--color-surface-solid), var(--color-bg)); padding: 8px; margin: 0 0 14px; }
+.shot > div { position: relative; border-radius: 9px; overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; filter: sepia(0.3) saturate(0.85); transition: filter 0.4s; }
+/* a veil in the palette, so dark and white captures sit on the same card; it lifts on hover */
+.shot > div::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, var(--color-bg), var(--color-title)); mix-blend-mode: multiply; opacity: 0.3; transition: opacity 0.4s; }
+.shot:hover img { filter: none; }
+.shot:hover > div::after { opacity: 0; }
+.shot figcaption { padding: 8px 6px 1px; font: 700 15px/1.2 var(--font-title); letter-spacing: -0.02em; color: var(--color-ink); }
 .sub { font-size: 13.5px; margin-bottom: 12px; }
 
 /* contact */

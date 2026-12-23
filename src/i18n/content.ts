@@ -24,18 +24,21 @@ const toolCount = `${skills.flat().length}+`;
 const repos = [
   {
     name: 'Robot Commander',
+    shot: '/projects/robot-commander.webp',
     tags: ['React', 'TypeScript', 'Three.js', 'LangGraph.js', 'TensorFlow.js', 'Tailwind CSS', 'Gemini 3.5 Flash-Lite', 'Google AI Studio'],
     code: 'https://github.com/JoseMcmW/robot-commander',
     demo: 'https://robot-commander.vercel.app',
   },
   {
     name: 'Reusable Components',
+    shot: '/projects/reusable-components.webp',
     tags: ['React', 'NestJS', 'TypeScript', 'PostgreSQL', 'Prisma', 'OAuth 2.0', 'OIDC', 'Docker', 'Playwright'],
     code: 'https://github.com/JoseMcmW/reusable-components',
     demo: '',
   },
   {
     name: 'Portfolio',
+    shot: '/projects/portfolio.webp',
     tags: ['Astro', 'Three.js', 'GSAP', 'Lenis', 'TypeScript'],
     code: 'https://github.com/JoseMcmW/portfolio-duna',
     demo: '',
@@ -43,6 +46,7 @@ const repos = [
   {
     // private repository: no links
     name: 'Mis Finanzas',
+    shot: '/projects/mis-finanzas.webp',
     tags: ['React', 'TypeScript', 'NestJS', 'PostgreSQL', 'Prisma', 'TanStack Query', 'Zod', 'OIDC', 'Tesseract.js', 'Docker', 'Playwright'],
     code: '',
     demo: '',
