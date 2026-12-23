@@ -10,7 +10,7 @@ export const profile = {
 
 // one list per group, in the order of `groups` below
 const skills = [
-  ['React', 'TypeScript', 'JavaScript', 'React Native (Expo)', 'HTML5', 'CSS3', 'Tailwind CSS', 'shadcn/ui', 'SCSS'],
+  ['React', 'Next.js', 'TypeScript', 'JavaScript', 'React Native (Expo)', 'HTML5', 'CSS3', 'Tailwind CSS', 'shadcn/ui', 'SCSS'],
   ['TanStack Query', 'Zustand', 'Redux', 'Context API', 'React Hook Form', 'Zod', 'Formik', 'Yup'],
   ['Node.js', 'Express', 'NestJS', 'PostgreSQL', 'Prisma', 'REST APIs', 'WebSockets', 'JWT', 'LTI 1.3', 'Firebase App Check'],
   ['Git', 'Docker', 'GitHub Actions', 'Vite', 'Google Cloud Run', 'AWS', 'Azure', 'Jest', 'Vitest', 'Testing Library', 'Playwright', 'Sentry'],
@@ -42,6 +42,13 @@ const repos = [
     tags: ['Astro', 'Three.js', 'GSAP', 'Lenis', 'TypeScript'],
     code: 'https://github.com/JoseMcmW/portfolio-duna',
     demo: '',
+  },
+  {
+    name: 'CalculaFácil',
+    shot: '/projects/calcula-facil.webp',
+    tags: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'Gemini', 'Playwright', 'Vercel'],
+    code: 'https://github.com/JoseMcmW/calcula-facil-web-app',
+    demo: 'https://calcula-facil-app.vercel.app',
   },
   {
     // private repository: no links
@@ -86,6 +93,7 @@ const es = {
       { sub: 'Un robot 3D que obedece por voz', headline: 'Voz + visión', text: 'Controla un robot simulado con la voz o por texto. Los comandos simples se resuelven con reglas y el lenguaje libre con Gemini 3.5 Flash-Lite, desde Google AI Studio. Un grafo de agentes encuentra el objeto, planifica la ruta y conduce hasta allí.' },
       { sub: 'Catálogo de componentes para reutilizar', headline: 'Auth con roles', text: 'Catálogo público de componentes para arrancar apps nuevas. El primero resuelve el acceso con correo y Google (OAuth 2.0 / OpenID Connect con PKCE), sesiones por cookie, protección CSRF, límite de intentos y roles.' },
       { sub: 'Mi portfolio 2027', headline: 'Un enjambre que guía', text: 'Un enjambre de miles de partículas dibuja una figura por sección, reacciona al ratón y sale a buscar la sección cuando usas los botones. En español e inglés.' },
+      { sub: 'Calculadoras online en cinco idiomas', headline: '12 calculadoras', text: 'Calculadoras de finanzas, salud y matemáticas con Next.js, pensadas para SEO. El divisor de cuentas lee la foto del ticket con Gemini y reparte el gasto entre cada persona.' },
       { sub: 'Proyecto privado · en desarrollo', headline: 'Pesos y dólares', text: 'Finanzas personales en ARS y USD en una web responsive: cuentas, tarjetas, ahorros, gastos compartidos, importación de resúmenes en PDF e importes cifrados con AES-256. Próximamente, landing y app móvil con React Native y Expo.' },
     ]),
   },
@@ -116,6 +124,7 @@ const en: typeof es = {
       { sub: 'A 3D robot that obeys your voice', headline: 'Voice + vision', text: 'Drive a simulated robot by voice or text. Simple commands are solved with rules and free-form language with Gemini 3.5 Flash-Lite, from Google AI Studio. A graph of agents finds the object, plans the route and drives there.' },
       { sub: 'A catalogue of reusable components', headline: 'Auth with roles', text: 'A public catalogue of components to start new apps. The first one covers email and Google sign-in (OAuth 2.0 / OpenID Connect with PKCE), cookie sessions, CSRF protection, rate limiting and roles.' },
       { sub: 'My 2027 portfolio', headline: 'A swarm as a guide', text: 'A swarm of thousands of particles draws one figure per section, reacts to the mouse and goes looking for a section when you use the buttons. In Spanish and English.' },
+      { sub: 'Online calculators in five languages', headline: '12 calculators', text: 'Finance, health and maths calculators built with Next.js, designed for SEO. The bill splitter reads a photo of the receipt with Gemini and shares the cost between each person.' },
       { sub: 'Private project · in progress', headline: 'Pesos and dollars', text: 'Personal finance in ARS and USD as a responsive web app: accounts, cards, savings, shared expenses, PDF statement import and amounts encrypted with AES-256. A landing page and a React Native + Expo mobile app are coming next.' },
     ]),
   },
