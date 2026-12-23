@@ -1,0 +1,14 @@
+---
+interface Props { id: string; title: string; number?: string; open?: boolean }
+const { id, title, number, open = false } = Astro.props;
+---
+<div class:list={['acc', { open }]}>
+  <h3 class="acc-head">
+    <button type="button" aria-expanded={open} aria-controls={id}>
+      {number && <span class="n">{number}</span>}
+      <span class="label">{title}</span>
+      <span class="t" aria-hidden="true"></span>
+    </button>
+  </h3>
+  <div class="acc-body" id={id}><div><div class="acc-pad"><slot /></div></div></div>
+</div>

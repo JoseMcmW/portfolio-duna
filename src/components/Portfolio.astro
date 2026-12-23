@@ -1,0 +1,157 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter-tight/500.css';
+import '@fontsource/inter-tight/600.css';
+import '@fontsource/inter-tight/700.css';
+import '@fontsource/inter-tight/800.css';
+import 'lenis/dist/lenis.css';
+import '../styles/global.css';
+import Accordion from './Accordion.astro';
+import { content, profile, type Lang } from '../i18n/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = content[lang];
+const sections = ['home', 'about', 'skills', 'projects', 'contact'] as const;
+const home = (l: Lang) => (l === 'es' ? '/' : '/en/');
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={t.meta} />
+    <title>{profile.name} — {profile.role}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="es" href="/" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <script is:inline>
+      // Loader: not for reduced motion, nor when arriving from the language switch.
+      (function () {
+        var skip = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try { if (sessionStorage.getItem('skip-loader')) { skip = true; sessionStorage.removeItem('skip-loader'); } } catch (e) {}
+        if (skip) return;
+        document.documentElement.classList.add('js-loading');
+        // Never leave the page covered if the scripts fail to load
+        window.__loaderFallback = setTimeout(function () { document.documentElement.classList.remove('js-loading'); }, 12000);
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true">
+      <i class="orb a"></i><i class="orb b"></i><i class="orb c"></i>
+      <i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i>
+    </div>
+    <div class="loader" aria-hidden="true"><p class="loader-label">{t.loading}</p></div>
+    <div class="flood" aria-hidden="true"></div>
+    <canvas class="swarm" aria-hidden="true"></canvas>
+
+    <nav class="nav">
+      <a href="#home" class="logo">
+        <span class="mono">{profile.initials}</span><span class="name">{profile.role}</span>
+        <span class="progress"></span>
+      </a>
+      <div class="links" id="menu">
+        {sections.map((id) => <a href={`#${id}`} data-fly="direct">{t.nav[id]}</a>)}
+      </div>
+      <div class="nav-end">
+        <div class="lang" role="group" aria-label={t.nav.lang}>
+          {(['es', 'en'] as const).map((l) => (
+            <a href={home(l)} hreflang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+          ))}
+        </div>
+        <a class="btn p" href="#contact" data-fly>{t.nav.talk}</a>
+        <button type="button" class="burger" aria-expanded="false" aria-controls="menu" aria-label={t.nav.menu}><i></i><i></i></button>
+      </div>
+    </nav>
+
+    <main>
+      <section class="section" id="home" data-side="left" data-shape="disc">
+        <div class="in"><div class="col">
+          <h1 data-reveal>{t.hero.hello}<br />{profile.name}.</h1>
+          <p class="lead" data-reveal>{t.hero.text}</p>
+          <div class="btns" data-reveal>
+            <a class="btn p" href="#projects" data-fly>{t.hero.projects}</a>
+            <a class="btn" href={t.cvFile} target="_blank" rel="noopener">{t.hero.cv}</a>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="section" id="about" data-side="right" data-shape="initials">
+        <div class="in"><div class="col card">
+          <div class="eyebrow">{t.about.eyebrow}</div>
+          <h2>{t.about.title}</h2>
+          <p>{t.about.text}</p>
+          <div class="stats">
+            {t.about.stats.map(([value, label]) => <div><b>{value}</b><small>{label}</small></div>)}
+          </div>
+          <div class="btns">
+            <a class="btn p" href={t.cvFile} download={`Jose_Centeno_Frontend_Developer_${lang.toUpperCase()}.pdf`}>{t.about.cv}</a>
+            <a class="btn" href="#contact" data-fly>{t.about.cta}</a>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="section" id="skills" data-side="left" data-shape="code">
+        <div class="in"><div class="col card">
+          <div class="eyebrow">{t.skills.eyebrow}</div>
+          <h2>{t.skills.title}</h2>
+          {t.skills.groups.map((group, i) => (
+            <Accordion id={`skill-${i}`} title={group.name} number={`0${i + 1}`} open={i === 0}>
+              <div class="chips">{group.items.map((item) => <span>{item}</span>)}</div>
+            </Accordion>
+          ))}
+        </div></div>
+      </section>
+
+      <section class="section" id="projects" data-side="right" data-shape="browser">
+        <div class="in"><div class="col card">
+          <div class="eyebrow">{t.projects.eyebrow}</div>
+          <h2>{t.projects.title}</h2>
+          {t.projects.items.map((project, i) => (
+            <Accordion id={`project-${i}`} title={project.name} open={i === 0}>
+              <p class="sub">{project.sub}</p>
+              <div class="shot"><div><strong>{project.name}<br />{project.headline}</strong><i></i></div></div>
+              <p>{project.text}</p>
+              <div class="chips">{project.tags.map((tag) => <span>{tag}</span>)}</div>
+              <div class="btns">
+                <a class="btn p" href={project.code} target="_blank" rel="noopener">{t.projects.code}</a>
+                {project.demo && <a class="btn" href={project.demo} target="_blank" rel="noopener">{t.projects.demo}</a>}
+              </div>
+            </Accordion>
+          ))}
+        </div></div>
+      </section>
+
+      <section class="section" id="contact" data-side="left" data-shape="mail">
+        <div class="in"><div class="col card">
+          <span class="pill">{t.contact.pill}</span>
+          <h2>{t.contact.title}</h2>
+          <p>{t.contact.text}</p>
+          <div class="mail"><small>{t.contact.email}</small><a href={`mailto:${profile.email}`}>{profile.email}</a></div>
+          <div class="btns">
+            <button type="button" class="btn p" id="copy" data-email={profile.email} data-copied={t.contact.copied}>{t.contact.copy}</button>
+            <a class="btn" href={`mailto:${profile.email}`}>{t.contact.send}</a>
+          </div>
+          <div class="foot">
+            <span class="mono">{profile.initials}</span>
+            <span>© {new Date().getFullYear()} {profile.name}</span>
+            <div class="r">
+              <a href={profile.github} target="_blank" rel="noopener">GitHub</a>
+              <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+              <a href="#home" data-fly>{t.contact.top}</a>
+            </div>
+          </div>
+        </div></div>
+      </section>
+    </main>
+
+    <div class="cursor" aria-hidden="true"><i></i></div>
+
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

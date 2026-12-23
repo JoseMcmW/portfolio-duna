@@ -1,0 +1,41 @@
+/*
+  THEME. To change the palette, edit only the "palette" block:
+  every colour of the page, the loader and the particle swarm derives from it.
+  After changing it, check that the text is still readable on the background.
+*/
+:root {
+  /* palette */
+  --palette-sand: #e9d6bf;
+  --palette-sand-light: #f2e6d5;
+  --palette-dune: #ae6c37;
+  --palette-umber: #2b1a12;
+  --palette-turquoise: #1fc7c9;
+
+  /* semantic colours */
+  --color-bg: var(--palette-sand);
+  --color-bg-glow: var(--palette-sand-light);
+  --color-surface: color-mix(in srgb, var(--palette-sand-light) 46%, transparent);
+  --color-surface-solid: var(--palette-sand-light);
+  --color-title: var(--palette-dune);
+  --color-text: color-mix(in srgb, var(--palette-dune) 60%, var(--palette-umber));
+  --color-ink: var(--palette-umber);
+  --color-on-ink: var(--palette-sand-light);
+  --color-accent: var(--palette-turquoise);
+  --color-line: color-mix(in srgb, var(--palette-umber) 14%, transparent);
+  --color-edge: color-mix(in srgb, white 55%, transparent);
+  --color-chip: color-mix(in srgb, var(--palette-dune) 14%, transparent);
+  --color-swarm: var(--palette-turquoise);
+  --color-swarm-deep: color-mix(in srgb, var(--palette-turquoise) 80%, var(--palette-umber));
+
+  --color-shade: color-mix(in srgb, var(--palette-dune) 55%, var(--palette-umber));
+  --color-cursor: var(--palette-turquoise);
+  --color-cursor-shadow: var(--palette-dune);
+
+  /* shape, type and motion */
+  --font-title: 'Inter Tight', Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-card: 22px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-soft: 0 2px 14px color-mix(in srgb, var(--palette-umber) 10%, transparent);
+}
