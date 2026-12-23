@@ -140,7 +140,7 @@ const home = (l: Lang) => (l === 'es' ? '/' : '/en/');
             <span>© {new Date().getFullYear()} {profile.name}</span>
             <div class="r">
               <a href={profile.github} target="_blank" rel="noopener">GitHub</a>
-              <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+              <a href={lang === 'en' ? `${profile.linkedin}?locale=en-US` : profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
               <a href="#home" data-fly>{t.contact.top}</a>
             </div>
           </div>

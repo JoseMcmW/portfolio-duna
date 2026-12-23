@@ -59,6 +59,9 @@ main { position: relative; z-index: 2; }
 .btn.p { background: var(--color-ink); color: var(--color-on-ink); box-shadow: none; }
 .nav .btn { padding: 8px 14px; font-size: 12.5px; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.chips + .btns { margin-top: 18px; }
+
+html { overflow-anchor: none; }
 
 /* sections: the card takes one side and the swarm takes the other */
 .section { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 100px 20px 56px; }
@@ -94,6 +97,7 @@ p { margin: 0 0 18px; }
 .acc.open .t::before { content: '−'; }
 .acc-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s var(--ease-out), visibility 0.4s; }
 .acc.open .acc-body { grid-template-rows: 1fr; visibility: visible; }
+.measuring .acc-body { transition: none; }
 .acc-body > div { overflow: hidden; min-height: 0; }
 .acc-pad { padding-bottom: 16px; }
 

@@ -67,10 +67,56 @@ window.addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
 $$('.lang a').forEach((a) => a.addEventListener('click', () => sessionStorage.setItem('skip-loader', '1')));
 
 /* ---- accordions and copy button ---- */
+/** room the fixed nav takes at the top */
+const HEADROOM = 96;
+// ScrollTrigger measures again once the panels and the glide are over
+const remeasure = gsap.delayedCall(0.6, () => ScrollTrigger.refresh()).pause();
+
+function setOpen(acc: HTMLElement, open: boolean) {
+  acc.classList.toggle('open', open);
+  acc.querySelector('button')!.setAttribute('aria-expanded', String(open));
+}
+
+/**
+ * Where the page should be once the panels have settled, so the one just opened is in view and
+ * the section is never left behind. The final layout is measured without animating, then undone.
+ */
+function focusTarget(section: HTMLElement, items: HTMLElement[], next: HTMLElement | null) {
+  const before = items.map((item) => item.classList.contains('open'));
+  const from = window.scrollY;
+  section.classList.add('measuring');
+  items.forEach((item) => setOpen(item, item === next));
+  const view = window.innerHeight;
+  const box = section.getBoundingClientRect();
+  const top = box.top + window.scrollY;
+  const lowest = top + Math.max(0, box.height - view);
+  let target = from;
+  if (next) {
+    const card = section.querySelector('.card')!.getBoundingClientRect();
+    const item = next.getBoundingClientRect();
+    // a card that fits stays with its section; a taller one centres the open panel
+    target = card.bottom + window.scrollY <= top + view - 16 ? top : item.top + window.scrollY - Math.max(HEADROOM, (view - item.height) / 2);
+    target = Math.max(top, target);
+  }
+  items.forEach((item, i) => setOpen(item, before[i]));
+  void section.offsetHeight;
+  section.classList.remove('measuring');
+  return Math.round(Math.min(target, lowest));
+}
+
 $$('.acc').forEach((acc) => {
-  const button = acc.querySelector('button')!;
-  button.addEventListener('click', () => button.setAttribute('aria-expanded', String(acc.classList.toggle('open'))));
-  acc.querySelector('.acc-body')!.addEventListener('transitionend', () => ScrollTrigger.refresh());
+  acc.querySelector('button')!.addEventListener('click', () => {
+    const section = acc.closest<HTMLElement>('.section')!;
+    const items = Array.from(section.querySelectorAll<HTMLElement>('.acc'));
+    // one panel at a time: opening one closes the rest
+    const next = acc.classList.contains('open') ? null : acc;
+    const target = focusTarget(section, items, next);
+    items.forEach((item) => setOpen(item, item === next));
+    remeasure.restart(true);
+    if (Math.abs(target - window.scrollY) < 2) return;
+    if (reduced) window.scrollTo(0, target);
+    else lenis.scrollTo(target, { duration: 0.45, easing: (t) => 1 - Math.pow(1 - t, 3) });
+  });
 });
 
 const copy = $<HTMLButtonElement>('#copy');
