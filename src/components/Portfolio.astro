@@ -116,10 +116,12 @@ const home = (l: Lang) => (l === 'es' ? '/' : '/en/');
               <div class="shot"><div><strong>{project.name}<br />{project.headline}</strong><i></i></div></div>
               <p>{project.text}</p>
               <div class="chips">{project.tags.map((tag) => <span>{tag}</span>)}</div>
-              <div class="btns">
-                <a class="btn p" href={project.code} target="_blank" rel="noopener">{t.projects.code}</a>
-                {project.demo && <a class="btn" href={project.demo} target="_blank" rel="noopener">{t.projects.demo}</a>}
-              </div>
+              {project.code && (
+                <div class="btns">
+                  <a class="btn p" href={project.code} target="_blank" rel="noopener">{t.projects.code}</a>
+                  {project.demo && <a class="btn" href={project.demo} target="_blank" rel="noopener">{t.projects.demo}</a>}
+                </div>
+              )}
             </Accordion>
           ))}
         </div></div>
