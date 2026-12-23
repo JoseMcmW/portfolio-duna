@@ -7,9 +7,14 @@
 import type Lenis from 'lenis';
 
 const DURATION = 2.1;
+/** on phones the same glide feels slow: a swipe expects a quicker answer */
+const PHONE_DURATION = 1.1;
+const PHONE = '(max-width: 600px), (pointer: coarse) and (max-height: 600px)';
 /** silence after which the next wheel event counts as a new gesture (trackpads keep sending inertia) */
 const QUIET = 180;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** softer than `ease`, so the page starts moving as soon as the finger does */
+const phoneEase = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 export function createStepper(sections: HTMLElement[]) {
   let lenis: Lenis;
@@ -49,8 +54,10 @@ export function createStepper(sections: HTMLElement[]) {
       moving = false;
       clearTimeout(safety);
     };
-    safety = window.setTimeout(release, DURATION * 1000 + 400);
-    lenis.scrollTo(to, { duration: DURATION, easing: ease, onComplete: release });
+    const phone = window.matchMedia(PHONE).matches;
+    const duration = phone ? PHONE_DURATION : DURATION;
+    safety = window.setTimeout(release, duration * 1000 + 400);
+    lenis.scrollTo(to, { duration, easing: phone ? phoneEase : ease, onComplete: release });
   }
 
   function wheel(event: WheelEvent) {
