@@ -16,6 +16,8 @@ const { lang } = Astro.props;
 const t = content[lang];
 const sections = ['home', 'about', 'skills', 'projects', 'contact'] as const;
 const home = (l: Lang) => (l === 'es' ? '/' : '/en/');
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const title = `${profile.name} — ${profile.role}`;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -23,10 +25,22 @@ const home = (l: Lang) => (l === 'es' ? '/' : '/en/');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={t.meta} />
-    <title>{profile.name} — {profile.role}</title>
+    <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="es" href="/" />
-    <link rel="alternate" hreflang="en" href="/en/" />
+    <link rel="canonical" href={absolute(home(lang))} />
+    <link rel="alternate" hreflang="es" href={absolute('/')} />
+    <link rel="alternate" hreflang="en" href={absolute('/en/')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={t.meta} />
+    <meta property="og:url" content={absolute(home(lang))} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_AR' : 'en_US'} />
+    <meta property="og:image" content={absolute(`/og-${lang}.jpg`)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       // Loader: not for reduced motion, nor when arriving from the language switch.
       (function () {
